@@ -100,7 +100,7 @@ class ManifestWriter:
 def run_pipeline(brief: Brief, provider: ImageProvider, qa, out_root, max_cost: float,
                  max_attempts: int = 3, retries: int = 3, base_delay: float = 1.0,
                  base_seed: int = 1000, run_id: Optional[str] = None, also_png: bool = False,
-                 sleep: Callable[[float], None] = time.sleep) -> dict:
+                 ai_label: bool = True, sleep: Callable[[float], None] = time.sleep) -> dict:
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
     run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -121,7 +121,7 @@ def run_pipeline(brief: Brief, provider: ImageProvider, qa, out_root, max_cost: 
         "provider": provider.name,
         "qa_model": getattr(qa, "model", None),
         "settings": {"max_cost_usd": max_cost, "max_attempts": max_attempts, "retries": retries,
-                     "min_score": getattr(qa, "min_score", None)},
+                     "min_score": getattr(qa, "min_score", None), "ai_label": ai_label},
         "totals": {},
         "assets": [],
     }
@@ -241,7 +241,8 @@ def run_pipeline(brief: Brief, provider: ImageProvider, qa, out_root, max_cost: 
                          "ACCEPTED" if verdict.passed else "REJECTED", verdict.score, "; ".join(verdict.reasons))
                 if verdict.passed:
                     files = export_asset(result.image_bytes, asset.sizes, final_dir, f"{asset.id}_v{v + 1}",
-                                         watermark_text=brief.watermark, also_png=also_png)
+                                         watermark_text=brief.watermark, also_png=also_png,
+                                         ai_label=ai_label, generator=provider.name)
                     for f in files:
                         f["path"] = str(Path(f["path"]).relative_to(run_dir))
                     entry.update(status="accepted", files=files, alt_text=verdict.alt_text or None,

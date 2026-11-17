@@ -52,7 +52,18 @@ python -m media_pipeline run examples/brief.yaml --provider ideogram --speed tur
 
 On macOS the keys can stay in the Keychain: set `ANTHROPIC_KEYCHAIN_SERVICE` / `IDEOGRAM_KEYCHAIN_SERVICE` to the item names and they are read at run time, never written to disk or logged.
 
-Useful options: `--max-attempts` (default 3), `--retries` (default 3), `--min-score` (default 7), `--speed turbo|default|quality`, `--png`, `--seed`, `--run-id`.
+Useful options: `--max-attempts` (default 3), `--retries` (default 3), `--min-score` (default 7), `--speed turbo|default|quality`, `--png`, `--seed`, `--run-id`, `--no-ai-label`.
+
+### AI-generated content labelling (EU AI Act Article 50)
+
+Article 50 asks for AI-generated images, audio and video to be marked in a machine-readable way, and for deepfake-style content to be disclosed to viewers. What applies here:
+
+- **What this pipeline makes:** still images only. Ideogram 3.0 is the one real provider; the mock draws test shapes. No audio or video is generated (`providers/video.py` is an interface only), so no audio or video label exists yet. A video provider added later should write the same label (for example `ffmpeg -metadata comment="AI-generated"` plus the provider's own credentials).
+- **The pipeline's own label (on by default):** every final WebP and PNG gets XMP metadata with the IPTC Digital Source Type `trainedAlgorithmicMedia` (the standard term for generative-AI media) and a description "AI-generated image (made with <provider>)"; WebP also gets it in EXIF ImageDescription, PNG in text chunks (`AI-Generated: true`, `Comment`). The manifest records `settings.ai_label`. Turn it off with `--no-ai-label` only if the client has asked in writing. It is plain metadata, not a signed C2PA content credential: a re-save or a platform that strips metadata removes it.
+- **Provider marks:** the original files in `raw/` are saved byte for byte as the provider sent them, so any metadata the provider embedded stays there. The final files are re-encoded (crop, resize, WebP), which drops provider metadata such as C2PA manifests; only the label above is carried. Whether Ideogram embeds C2PA content credentials or an invisible watermark, and whether it would survive resizing, is not checked in this repo: check Ideogram's current docs. SynthID is Google's watermark for its own models (Imagen, Gemini, Veo) and does not apply to Ideogram.
+- **Visible marks:** the brief's optional `watermark` is a brand mark, not an AI disclosure. Where viewers must be told (realistic people or events), add a visible "AI-generated" note in the post or caption too.
+
+Tested offline in `tests/test_ai_label.py` (labels read back from WebP and PNG, the switch, an end-to-end mock run); the November 2026 live outputs in `docs/` predate the label.
 
 ### Add a provider
 
@@ -60,13 +71,13 @@ Subclass `ImageProvider` (`media_pipeline/providers/base.py`): `estimate_cost(re
 
 ## Tests
 
-`pytest` runs 79 tests with no network and no keys (Ideogram mocked with `responses`, Claude with a fake client):
+`pytest` runs 83 tests with no network and no keys (Ideogram mocked with `responses`, Claude with a fake client):
 
 - **Brief:** both example files load, every validation error is reported together, sizes and colours are normalised, bad files fail cleanly.
 - **Ideogram:** the exact multipart request (aspect ratio, seed, brand palette, negative prompt), image download, the `dry_run` quote and its cache, fallback pricing, every error mapping (401, 402, 422, 429, 5xx), an unsafe image still being costed, an expired download link, a 402 aborting the run cleanly.
 - **QA:** the request shape (model, image, structured-output schema) and cost from token usage, tolerant JSON parsing, malformed replies, refusals and cut-off replies counted as rejections, the pass rule, the feedback text.
 - **Pipeline:** the cost cap stopping before overspend (including across regenerations and at a $0 cap), rejection then regeneration with feedback, giving up after max attempts and moving on, a low score alone being a rejection, transient errors recovered, the manifest contents.
-- **Post-processing:** every size exported as WebP, PNG option, crop without stretching, watermark only in the bottom-right corner.
+- **Post-processing:** every size exported as WebP, PNG option, crop without stretching, watermark only in the bottom-right corner, the AI-generated metadata label in WebP and PNG and the switch to turn it off.
 - **CLI and video:** an offline mock run end to end, a bad brief exiting 2, defects only allowed on the mock, the Anthropic key check, and the video stub refusing honestly.
 
 GitHub Actions runs lint, the tests and an offline end-to-end run on Python 3.9 and 3.12.

@@ -32,6 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--qa-model", default=DEFAULT_MODEL)
     r.add_argument("--min-score", type=int, default=7, help="lowest QA score (1-10) that can pass")
     r.add_argument("--png", action="store_true", help="also export PNG next to each WebP")
+    r.add_argument("--no-ai-label", dest="ai_label", action="store_false",
+                   help="do not write the 'AI-generated' metadata label into final files (on by default)")
     r.add_argument("--speed", choices=["turbo", "default", "quality"], default="turbo",
                    help="Ideogram rendering speed (turbo is cheapest)")
     r.add_argument("--inject-defect", action="append", default=[], metavar="ASSET:DEFECT[@ATTEMPT]",
@@ -86,7 +88,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     manifest = run_pipeline(brief, provider, qa, args.out, max_cost=args.max_cost,
                             max_attempts=args.max_attempts, retries=args.retries,
-                            base_seed=args.seed, run_id=args.run_id, also_png=args.png)
+                            base_seed=args.seed, run_id=args.run_id, also_png=args.png,
+                            ai_label=args.ai_label)
     run_dir = f"{args.out}/{manifest['run_id']}"
     t = manifest["totals"]
     print(f"\nRun {manifest['run_id']}: {manifest['status']}")

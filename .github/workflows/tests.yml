@@ -4,19 +4,46 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       matrix:
-        python-version: ["3.9", "3.12"]
+        include:
+          # Main job: the exact versions we deliver with (lock file), plus the dependency audit.
+          - python-version: "3.12"
+            install: -r requirements.lock -r requirements-dev.txt
+            audit: true
+          # Compatibility job: the version ranges in requirements.txt on the oldest supported Python.
+          - python-version: "3.9"
+            # (pytest 9 needs Python 3.10+, so the 3.9 job takes the newest test tools that support it)
+            install: -r requirements.txt "pytest>=7" "responses>=0.24" "ruff==0.17.4"
+            audit: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Actions pinned to full commit SHAs (a tag can be moved; a SHA cannot).
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Install ffmpeg (video verification, stitching and the mock video provider)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Install Python packages
+        run: pip install ${{ matrix.install }}
       - run: ruff check .
-      - run: pytest -q
-      - name: Offline end-to-end run (mock provider, no QA, no keys)
+      - name: Tests (fal, Ideogram and Claude are mocked; no keys needed)
+        run: pytest -q
+      - name: Offline end-to-end image run (mock provider, no QA, no keys)
         run: python -m media_pipeline run examples/brief.yaml --provider mock --no-qa --max-cost 0 --contact-sheet --out ci-out
+      - name: Offline end-to-end video run (mock video provider, real ffmpeg, no keys)
+        run: >-
+          python -m media_pipeline video run examples/video-brief.yaml --provider mock --max-cost 0
+          --stills-run docs/live-2026-11-04/ideogram --poll-interval 0 --contact-sheet --out ci-out
+      - name: Dependency audit
+        if: matrix.audit
+        run: pip-audit -r requirements.lock

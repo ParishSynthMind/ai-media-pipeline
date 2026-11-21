@@ -17,7 +17,13 @@ def get_secret(env_name: str) -> Optional[str]:
     value = os.environ.get(env_name)
     if value:
         return value.strip()
-    service = os.environ.get(env_name.replace("_API_KEY", "") + "_KEYCHAIN_SERVICE")
+    # ANTHROPIC_API_KEY -> ANTHROPIC_KEYCHAIN_SERVICE, FAL_KEY -> FAL_KEYCHAIN_SERVICE
+    prefix = env_name
+    for suffix in ("_API_KEY", "_KEY"):
+        if env_name.endswith(suffix):
+            prefix = env_name[: -len(suffix)]
+            break
+    service = os.environ.get(prefix + "_KEYCHAIN_SERVICE")
     if service and sys.platform == "darwin":
         try:
             out = subprocess.run(["security", "find-generic-password", "-s", service, "-w"],

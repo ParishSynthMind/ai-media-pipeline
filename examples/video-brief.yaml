@@ -1,0 +1,35 @@
+# Example video brief for the same fictional coffee brand as examples/brief.yaml. Every name is invented.
+title: Juniper & Ash - New Beans teaser
+brand:
+  name: Juniper & Ash Coffee Co.
+  colours: ["#1F6F5C", "#F2B134", "#F5EFE0"]
+style: >
+  Flat vector animation, bold simple shapes, warm and friendly, smooth slow motion, no photo realism.
+aspect_ratio: "9:16"          # vertical, for Reels / TikTok / Shorts
+resolution: 768p
+negative_prompt: text, letters, logos, watermark, extra limbs, distorted shapes, flicker
+characters:
+  - name: Leaf
+    description: a single bright green coffee leaf with a curled stem and two round black dot eyes
+story: >
+  Leaf wakes up on a branch as a mustard sun rises behind it.
+  Leaf drifts down into a teal coffee cup and makes a gentle ripple.
+  Steam curls up from the cup into the shape of a heart.
+target_seconds: 15
+shots:
+  - id: sunrise
+    prompt: Leaf sways gently on a coffee branch while a large round mustard sun slowly rises behind it, deep teal sky
+    duration: 5
+    camera: slow push in
+    caption: New beans are here.
+    from_asset: story          # image-to-video from the accepted 'story' still of an image run (--stills-run)
+  - id: drop
+    prompt: Leaf drifts down and lands in a teal coffee cup, making a gentle circular ripple in the coffee
+    duration: 5
+    camera: static, centred
+    caption: Fresh roasted this week.
+  - id: steam
+    prompt: Cream-coloured steam curls up from the teal coffee cup and slowly forms a heart shape
+    duration: 5
+    camera: slow tilt up
+    caption: Juniper & Ash. Come say hello.

@@ -3,10 +3,8 @@ import json
 import pytest
 
 from media_pipeline.cli import main
-from media_pipeline.providers import NotImplementedVideoProvider
 from media_pipeline.providers.base import GenerationRequest
 from media_pipeline.providers.mock import MockProvider, garble, parse_defect_specs
-from media_pipeline.providers.video import VideoRequest
 
 
 def test_cli_mock_run_no_qa(tmp_path, capsys):
@@ -59,11 +57,3 @@ def test_garble_changes_text():
     import random
     out = garble("FRESH ROAST", random.Random(1))
     assert out != "FRESH ROAST" and len(out) == len("FRESH ROAST")
-
-
-def test_video_is_an_honest_stub():
-    v = NotImplementedVideoProvider()
-    with pytest.raises(NotImplementedError, match="docs/VIDEO.md"):
-        v.submit(VideoRequest(prompt="x", width=1080, height=1920))
-    with pytest.raises(NotImplementedError):
-        v.estimate_cost(VideoRequest(prompt="x", width=1, height=1))

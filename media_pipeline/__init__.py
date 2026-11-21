@@ -1,2 +1,2 @@
-"""Batch AI image generation with a cost cap, Claude vision QA and a manifest per run."""
-__version__ = "0.1.0"
+"""AI media pipeline: batch images (cost cap, Claude vision QA) and AI video (shot list, clips, verify, stitch)."""
+__version__ = "0.2.0"

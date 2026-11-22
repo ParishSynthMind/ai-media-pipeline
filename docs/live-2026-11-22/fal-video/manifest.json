@@ -1,0 +1,122 @@
+{
+  "run_id": "video-20261122-213759",
+  "tool_version": "0.2.0",
+  "kind": "video",
+  "title": "Juniper & Ash - live test clip",
+  "started_at": "2026-11-22T17:37:59+00:00",
+  "finished_at": "2026-11-22T17:38:17+00:00",
+  "status": "failed",
+  "stop_reason": "no clip passed",
+  "brief": {
+    "source": "examples/video-live-one-shot.yaml",
+    "brand_name": "Juniper & Ash Coffee Co.",
+    "aspect_ratio": "9:16",
+    "resolution": "768p",
+    "style": "Flat vector animation, bold simple shapes, warm and friendly, smooth slow motion.",
+    "negative_prompt": "new text, extra letters, logos, watermark, distorted shapes, flicker",
+    "characters": []
+  },
+  "provider": "fal",
+  "model": "minimax-h3-max-turbo",
+  "qa_model": "claude-sonnet-5-5",
+  "settings": {
+    "max_cost_usd": 0.3,
+    "max_attempts": 1,
+    "poll_timeout_s": 900.0,
+    "keep_audio": false,
+    "ai_label": true,
+    "webhook": false
+  },
+  "totals": {
+    "shots": 1,
+    "accepted": 0,
+    "failed": 1,
+    "timed_out": 0,
+    "not_run": 0,
+    "submitted_jobs": 1,
+    "reused_clips": 0,
+    "provider_cost_usd": 0.20736,
+    "qa_cost_usd": 0.01124,
+    "total_cost_usd": 0.2186
+  },
+  "shots": [
+    {
+      "shot_id": "leaf-sway",
+      "status": "failed",
+      "duration_asked": 5.0,
+      "caption": "New beans are here.",
+      "mode": "image-to-video",
+      "attempts": [
+        {
+          "attempt": 1,
+          "started_at": "2026-11-22T17:38:00+00:00",
+          "prompt": "The green coffee plant gently sways in a soft breeze while the large round mustard sun behind it glows and rises very slightly; the existing words NEW BEANS stay exactly as they are. Camera: very slow push in. Style: Flat vector animation, bold simple shapes, warm and friendly, smooth slow motion. Colour palette: #1F6F5C, #F2B134, #F5EFE0. No on-screen text, captions, logos or watermarks. Avoid: new text, extra letters, logos, watermark, distorted shapes, flicker.",
+          "fingerprint": "a3be5864b9ebb80fd6d044a3",
+          "seed": null,
+          "job_id": "01a20456-1c38-78f1-a220-f78e24863cfa",
+          "polls": 2,
+          "cost_usd": 0.20736,
+          "qa": {
+            "matches_prompt": true,
+            "morphing_or_glitches": false,
+            "anatomy_issues": false,
+            "character_consistent": true,
+            "text_in_picture": true,
+            "score": 3,
+            "reasons": [
+              "On-screen text is visible: the large 'NEW BEANS' headline and a small 'Juniper & Ash' watermark in the bottom right corner. The brief forbids on-screen text, so remove the watermark and any added lettering.",
+              "The prompt asks to keep the existing words NEW BEANS, which conflicts with the no-text rule. Clarify with the client whether the headline is allowed, or regenerate the shot without text.",
+              "Plant sway is barely noticeable. The sun's rise and glow are visible, but the motion is subtle and the plant looks nearly static. Add a clearer gentle sway to the leaves and stem.",
+              "The sun and plant gradually zoom or shift upward across frames, and the glow vignette grows stronger. This is acceptable but slightly changes the composition."
+            ],
+            "description": "A flat-style illustration of a green coffee plant with a shadow in front of a large mustard sun on a teal background, with the sun glowing and rising slightly while the plant barely moves and the 'NEW BEANS' text stays fixed.",
+            "passed": false,
+            "cost_usd": 0.01124,
+            "model": "claude-sonnet-5-5",
+            "error": null
+          },
+          "qa_cost_usd": 0.01124,
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "probe": {
+              "duration": 5.184,
+              "width": 768,
+              "height": 1344,
+              "codec": "h264",
+              "fps": 24.0,
+              "has_audio": true,
+              "pix_fmt": "yuv420p",
+              "tags": {
+                "major_brand": "isom",
+                "minor_version": "512",
+                "compatible_brands": "isomiso2avc1mp41",
+                "encoder": "Lavf58.76.100"
+              }
+            },
+            "black_seconds": 0,
+            "frozen_seconds": 0
+          },
+          "accepted": false,
+          "reused": false,
+          "error": null,
+          "estimated_cost_usd": 0.258,
+          "cost_is_estimate": false,
+          "last_status": "succeeded",
+          "raw_file": "raw/leaf-sway_a1.mp4",
+          "frames": [
+            "frames/leaf-sway_a1/frame_001.png",
+            "frames/leaf-sway_a1/frame_002.png",
+            "frames/leaf-sway_a1/frame_003.png",
+            "frames/leaf-sway_a1/frame_004.png",
+            "frames/leaf-sway_a1/frame_005.png"
+          ],
+          "feedback_for_next_attempt": "text appeared in the picture; show no text, letters or logos; On-screen text is visible: the large 'NEW BEANS' headline and a small 'Juniper & Ash' watermark in the bottom right corner. The brief forbids on-screen text, so remove the watermark and any added lettering.; The prompt asks to keep the existing words NEW BEANS, which conflicts with the no-text rule. Clarify with the client whether the headline is allowed, or regenerate the shot without text.; Plant sway is barely noticeable. The sun's rise and glow are visible, but the motion is subtle and the plant looks nearly static. Add a clearer gentle sway to the leaves and stem.; The sun and plant gradually zoom or shift upward across frames, and the glow vignette grows stronger. This is acceptable but slightly changes the composition."
+        }
+      ],
+      "clip": null,
+      "failure_reason": "no attempt passed in 1 tries"
+    }
+  ],
+  "outputs": {}
+}

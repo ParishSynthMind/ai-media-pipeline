@@ -1,0 +1,19 @@
+# The single live test clip (21 Nov 2026): image-to-video from the real 4 Nov Ideogram 'story' still.
+# Worst case on fal.ai MiniMax H3 Max Turbo at 768p: $0.04/s x (5 s + 0.7 s) = $0.228, plus one Claude frame review.
+title: Juniper & Ash - live test clip
+brand:
+  name: Juniper & Ash Coffee Co.
+  colours: ["#1F6F5C", "#F2B134", "#F5EFE0"]
+style: Flat vector animation, bold simple shapes, warm and friendly, smooth slow motion.
+aspect_ratio: "9:16"
+resolution: 768p
+negative_prompt: new text, extra letters, logos, watermark, distorted shapes, flicker
+shots:
+  - id: leaf-sway
+    prompt: >
+      The green coffee plant gently sways in a soft breeze while the large round mustard sun behind it
+      glows and rises very slightly; the existing words NEW BEANS stay exactly as they are
+    duration: 5
+    camera: very slow push in
+    caption: New beans are here.
+    from_asset: story

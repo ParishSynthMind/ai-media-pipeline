@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "best_correlation": 0.568,
+  "mouth_leads_voice_ms": 80,
+  "fps": 25.0,
+  "frames": 121,
+  "mouth_box": [
+    300,
+    250,
+    200,
+    130
+  ],
+  "correlation_by_lag_frames": {
+    "-8": 0.295,
+    "-7": 0.302,
+    "-6": 0.287,
+    "-5": 0.281,
+    "-4": 0.368,
+    "-3": 0.482,
+    "-2": 0.568,
+    "-1": 0.528,
+    "0": 0.404,
+    "1": 0.245,
+    "2": 0.208,
+    "3": 0.201,
+    "4": 0.153,
+    "5": 0.149,
+    "6": 0.124,
+    "7": 0.18,
+    "8": 0.188
+  },
+  "mouth_motion_speaking": 8.98,
+  "mouth_motion_quiet": 5.57,
+  "rule": "pass if best correlation >= 0.35 and the mouth leads the voice by 0-200 ms (40 ms slack the other way)"
+}

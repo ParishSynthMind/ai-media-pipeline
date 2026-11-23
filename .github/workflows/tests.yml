@@ -44,6 +44,12 @@ jobs:
         run: >-
           python -m media_pipeline video run examples/video-brief.yaml --provider mock --max-cost 0
           --stills-run docs/live-2026-11-04/ideogram --poll-interval 0 --contact-sheet --out ci-out
+      - name: Offline talking-avatar and music runs (mock providers, real ffmpeg, no keys)
+        run: |
+          python -m media_pipeline avatar --image docs/live-2026-11-23/avatar/juno-face.jpg \
+            --text "Hello from Juniper and Ash" --i-have-consent --max-cost 0 --loudness -14 --out ci-out
+          python -m media_pipeline music --prompt "warm lo-fi piano" --seconds 10 --max-cost 0 --out ci-out
+          python -m media_pipeline lipsync docs/live-2026-11-23/avatar/avatar.mp4 --mouth 300,250,200,130
       - name: Dependency audit
         if: matrix.audit
         run: pip-audit -r requirements.lock

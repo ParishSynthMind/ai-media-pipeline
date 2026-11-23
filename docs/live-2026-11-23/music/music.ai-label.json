@@ -1,0 +1,18 @@
+{
+  "ai_generated": true,
+  "digital_source_type": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+  "disclosure_text": "This music was made with AI (generative music model).",
+  "file": "music.wav",
+  "sha256": "c6c6cbf7c941bd5ad177c2075af540d37160e711c3a7af1f067f9961c34e8f8e",
+  "title": "Juniper & Ash - morning groove",
+  "generator": "fal",
+  "model": "ace-step",
+  "created_at": "2026-11-23T04:55:24+00:00",
+  "prompt_sha256": [
+    "9c1e1d14dacd5c4f"
+  ],
+  "provider_marks": "not checked",
+  "standard": "EU AI Act Article 50(2) machine-readable marking (metadata, not a signed C2PA credential)",
+  "kind": "AI-generated music",
+  "licence": "fal model page badge: Commercial use (ACE-Step is an open-weights model, Apache-2.0)"
+}

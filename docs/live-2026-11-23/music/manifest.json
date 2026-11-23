@@ -1,0 +1,52 @@
+{
+  "run_id": "music-live-2026-11-23",
+  "kind": "music",
+  "title": "Juniper & Ash - morning groove",
+  "provider": "fal",
+  "model": "ace-step",
+  "licence": "fal model page badge: Commercial use (ACE-Step is an open-weights model, Apache-2.0)",
+  "prompt": "Warm acoustic lo-fi coffee-shop groove, mellow piano, soft brushed drums, gentle upright bass, cosy morning mood, 85 BPM",
+  "seconds": 15.0,
+  "instrumental": true,
+  "started_at": "2026-11-23T04:55:12+00:00",
+  "max_cost_usd": 0.05,
+  "status": "completed",
+  "stop_reason": null,
+  "outputs": {
+    "label": "music.ai-label.json",
+    "audio": "music.wav"
+  },
+  "checks": {
+    "audio": {
+      "ok": true,
+      "problems": [],
+      "probe": {
+        "duration": 14.954,
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2
+      },
+      "levels": {
+        "mean_db": -10.8,
+        "peak_db": -1.7,
+        "silent_seconds": 0
+      }
+    }
+  },
+  "totals": {
+    "shots": 1,
+    "accepted": 1,
+    "provider_cost_usd": 0.003,
+    "qa_cost_usd": 0.0,
+    "total_cost_usd": 0.003
+  },
+  "estimate_usd": 0.003,
+  "job_id": "01a206c2-190c-7d62-b6bf-a139503c95cb",
+  "provider_meta": {
+    "seed": 2311,
+    "tags": "Acoustic, Lo-fi, Chillhop, Mellow, Coffee Shop, Cozy, Morning, Instrumental, Relaxing, Soft Drums, Upright Bass, Piano",
+    "lyrics": "[inst]"
+  },
+  "disclosure_text": "This music was made with AI (generative music model).",
+  "finished_at": "2026-11-23T04:55:24+00:00"
+}

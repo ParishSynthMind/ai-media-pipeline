@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-media-pipeline"
-version = "0.2.0"
-description = "AI images and AI video with a hard cost cap: Claude QA and shot planning, fal.ai video, ffmpeg verification, AI-generated labels, SRT subtitles"
+version = "0.3.0"
+description = "AI images, video, talking avatars (lip sync) and music with a hard cost cap: Claude QA, fal.ai, ffmpeg checks, AI-generated labels"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"

@@ -1,0 +1,127 @@
+{
+  "run_id": "avatar-live-2026-11-23",
+  "kind": "avatar",
+  "title": "Juniper & Ash - Juno says hello",
+  "provider": "fal",
+  "model": "omnihuman-v1.5",
+  "tts_model": "kokoro-american-english",
+  "licence": "fal model page badge: Commercial use (ByteDance partner model)",
+  "started_at": "2026-11-23T04:51:09+00:00",
+  "max_cost_usd": 1.2,
+  "consent_confirmed": true,
+  "resolution": "720p",
+  "text": "Hi, I'm Juno from Juniper and Ash. Fresh beans land this Friday!",
+  "voice": "af_heart",
+  "status": "completed",
+  "stop_reason": null,
+  "steps": [
+    {
+      "step": "tts",
+      "job_id": "01a206be-634b-7ca3-8d6c-09b63a0b5a76",
+      "cost_usd": 0.02
+    },
+    {
+      "step": "animate",
+      "job_id": "01a206be-89b0-7d31-8e84-eaf46a22609f",
+      "cost_usd": 0.76,
+      "billed_seconds": 4.75
+    }
+  ],
+  "outputs": {
+    "speech": "speech.wav",
+    "frames": [
+      "frames/frame_001.png",
+      "frames/frame_002.png",
+      "frames/frame_003.png",
+      "frames/frame_004.png",
+      "frames/frame_005.png"
+    ],
+    "label": "avatar.ai-label.json",
+    "video": "avatar.mp4"
+  },
+  "checks": {
+    "speech": {
+      "ok": true,
+      "problems": [],
+      "probe": {
+        "duration": 4.75,
+        "codec": "pcm_s16le",
+        "sample_rate": 24000,
+        "channels": 1
+      },
+      "levels": {
+        "mean_db": -26.3,
+        "peak_db": -7.7,
+        "silent_seconds": 0
+      }
+    },
+    "clip_audio": {
+      "ok": true,
+      "problems": [],
+      "probe": {
+        "duration": 4.84,
+        "codec": "aac",
+        "sample_rate": 24000,
+        "channels": 1
+      },
+      "levels": {
+        "mean_db": -26.3,
+        "peak_db": -7.7,
+        "silent_seconds": 0
+      }
+    },
+    "video": {
+      "ok": true,
+      "problems": [],
+      "probe": {
+        "duration": 4.84,
+        "width": 832,
+        "height": 1120,
+        "codec": "h264",
+        "fps": 25.0,
+        "has_audio": true,
+        "pix_fmt": "yuv420p",
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41",
+          "encoder": "Lavf59.27.100"
+        }
+      },
+      "black_seconds": 0,
+      "frozen_seconds": 0
+    },
+    "qa": {
+      "matches_prompt": true,
+      "morphing_or_glitches": false,
+      "anatomy_issues": false,
+      "character_consistent": true,
+      "text_in_picture": false,
+      "score": 7,
+      "reasons": [
+        "Framing drifts slightly between frames: the head and shoulders shift position and scale. Keep the camera and subject placement steadier.",
+        "The frames are portrait-oriented and cropped at the waist, so it reads more like a half-body shot than the requested head-and-shoulders. Tighten the framing.",
+        "Mouth shapes in frames 1, 2 and 4 are exaggerated, and in frame 2 the lips look puckered. Aim for natural, more even lip-sync.",
+        "Eye contact is slightly off in a few frames. Keep the gaze on the camera throughout."
+      ],
+      "description": "A short-haired person in a yellow apron and cream t-shirt stands against a teal wall, talking and smiling warmly to the camera with small head movements.",
+      "passed": true,
+      "cost_usd": 0.009314,
+      "model": "claude-sonnet-5-5",
+      "error": null
+    },
+    "problems": []
+  },
+  "totals": {
+    "shots": 1,
+    "accepted": 1,
+    "provider_cost_usd": 0.78,
+    "qa_cost_usd": 0.009314,
+    "total_cost_usd": 0.789314
+  },
+  "estimate_usd": 1.01,
+  "speech_seconds": 4.75,
+  "estimate_after_tts_usd": 0.81,
+  "disclosure_text": "This video was made with AI: a synthetic talking avatar with an AI-generated voice. The person shown is not a real person speaking.",
+  "finished_at": "2026-11-23T04:54:07+00:00"
+}

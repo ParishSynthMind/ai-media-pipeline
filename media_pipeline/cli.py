@@ -2,6 +2,8 @@
 
 Images: `media-pipeline run brief.yaml --provider mock --max-cost 0.50`
 Video:  `media-pipeline video estimate|plan|run video-brief.yaml ...`
+Avatar: `media-pipeline avatar --image face.png --text "Hello" --i-have-consent --max-cost 1.00`
+Music:  `media-pipeline music --prompt "warm lo-fi piano" --seconds 15 --max-cost 0.05`
 """
 from __future__ import annotations
 
@@ -14,14 +16,19 @@ from typing import List, Optional
 
 import yaml
 
+from .avatar import ConsentError, make_avatar
 from .brief import BriefError, load_brief
+from .lipsync import lipsync_report
+from .music import make_music
 from .pipeline import run_pipeline
 from .providers import IdeogramProvider, MockProvider
+from .providers.avatar import AVATAR_MODELS, DEFAULT_AVATAR_MODEL, AvatarRequest, FalAvatarProvider, MockAvatarProvider
 from .providers.base import AuthenticationError
 from .providers.fal_video import DEFAULT_MODEL as FAL_DEFAULT_MODEL
 from .providers.fal_video import MODELS as FAL_MODELS
 from .providers.fal_video import FalVideoProvider
 from .providers.mock_video import MockVideoProvider
+from .providers.music import DEFAULT_MUSIC_MODEL, MUSIC_MODELS, FalMusicProvider, MockMusicProvider, MusicRequest
 from .qa import DEFAULT_MODEL, ClaudeQA, QAParseError, SkipQA
 from .report import make_contact_sheet
 from .secrets import get_secret
@@ -116,7 +123,135 @@ def build_parser() -> argparse.ArgumentParser:
                     help="mock only: black, frozen, short, wrong_shape, fail, stuck, lost")
     vr.add_argument("--contact-sheet", action="store_true")
     vr.add_argument("-v", "--verbose", action="store_true")
+
+    a = sub.add_parser("avatar", help="talking avatar: portrait + speech -> lip-synced clip")
+    a.add_argument("--image", required=True, help="portrait (PNG/JPEG): synthetic, or one you have rights to")
+    speech = a.add_mutually_exclusive_group(required=True)
+    speech.add_argument("--text", help="what the avatar says (read by a TTS voice)")
+    speech.add_argument("--audio", help="your own voice-over file (MP3/WAV)")
+    a.add_argument("--voice", default="af_heart", help="TTS voice (Kokoro: af_heart, am_adam, ...)")
+    a.add_argument("--prompt", default=None, help="optional direction for the performance")
+    a.add_argument("--resolution", choices=["720p", "1080p"], default="720p")
+    a.add_argument("--turbo", action="store_true", help="faster, slightly lower quality (OmniHuman v1.5)")
+    a.add_argument("--provider", choices=["mock", "fal"], default="mock")
+    a.add_argument("--model", default=DEFAULT_AVATAR_MODEL, help=f"fal model: {', '.join(AVATAR_MODELS)}")
+    a.add_argument("--max-cost", type=float, required=True, help="hard cap in USD (TTS + animation + QA)")
+    a.add_argument("--i-have-consent", dest="consent", action="store_true",
+                   help="you confirm the right to use this face and voice (required)")
+    a.add_argument("--estimate-only", action="store_true", help="print the worst-case price and stop")
+    a.add_argument("--qa", action="store_true", help="Claude reviews sampled frames")
+    a.add_argument("--qa-model", default=DEFAULT_MODEL)
+    a.add_argument("--title", default="Talking avatar")
+    a.add_argument("--out", default="out")
+    a.add_argument("--run-id", default=None)
+    a.add_argument("--no-ai-label", dest="ai_label", action="store_false")
+    a.add_argument("--loudness", type=float, default=None, metavar="LUFS",
+                   help="normalise the audio to this loudness, e.g. -14 for social platforms")
+    a.add_argument("--mock-defect", default=None, help="mock only: no_audio, short, tts_fail, fail")
+    a.add_argument("-v", "--verbose", action="store_true")
+
+    ls = sub.add_parser("lipsync", help="screen a talking-head clip: does the mouth follow the voice?")
+    ls.add_argument("video")
+    ls.add_argument("--mouth", required=True, metavar="X,Y,W,H", help="mouth box in pixels (look at one frame)")
+    ls.add_argument("--json", default=None, help="also write the report here")
+
+    mu = sub.add_parser("music", help="AI music: text prompt -> short clip")
+    mu.add_argument("--prompt", required=True)
+    mu.add_argument("--seconds", type=float, required=True)
+    mu.add_argument("--vocals", dest="instrumental", action="store_false", help="allow vocals (default: instrumental)")
+    mu.add_argument("--seed", type=int, default=None)
+    mu.add_argument("--provider", choices=["mock", "fal"], default="mock")
+    mu.add_argument("--model", default=DEFAULT_MUSIC_MODEL, help=f"fal model: {', '.join(MUSIC_MODELS)}")
+    mu.add_argument("--max-cost", type=float, required=True, help="hard cap in USD for this call")
+    mu.add_argument("--estimate-only", action="store_true")
+    mu.add_argument("--title", default="AI music clip")
+    mu.add_argument("--out", default="out")
+    mu.add_argument("--run-id", default=None)
+    mu.add_argument("--no-ai-label", dest="ai_label", action="store_false")
+    mu.add_argument("--loudness", type=float, default=None, metavar="LUFS",
+                   help="normalise the audio to this loudness, e.g. -14 for social platforms")
+    mu.add_argument("--mock-defect", default=None, help="mock only: short, silent, clipped, fail")
+    mu.add_argument("-v", "--verbose", action="store_true")
     return p
+
+
+def _report(m: dict, main_output: str) -> int:
+    run_dir = Path(m["_out"]) / m["run_id"]
+    t = m["totals"]
+    print(f"{m['kind']} run {m['run_id']}: {m['status']}" + (f" ({m['stop_reason']})" if m["stop_reason"] else ""))
+    print(f"  cost: ${t['total_cost_usd']:.4f} (cap ${m['max_cost_usd']:.2f})")
+    if main_output in m["outputs"]:
+        print(f"  {main_output}: {run_dir / m['outputs'][main_output]}")
+        print(f"  disclosure to post with it: {m['disclosure_text']}")
+    print(f"  manifest: {run_dir / 'manifest.json'}")
+    sent = notify(m)
+    if sent["alert"]:
+        print("  failure alert sent to ALERT_WEBHOOK_URL")
+    return 0 if m["status"] == "completed" else 1
+
+
+def avatar_main(args) -> int:
+    image = Path(args.image)
+    if not image.is_file():
+        print(f"error: no image at {image}", file=sys.stderr)
+        return 2
+    mime = {".png": "image/png", ".webp": "image/webp"}.get(image.suffix.lower(), "image/jpeg")
+    try:
+        req = AvatarRequest(image=image.read_bytes(), image_mime=mime, text=args.text,
+                            audio=Path(args.audio).read_bytes() if args.audio else None,
+                            audio_mime="audio/wav" if (args.audio or "").lower().endswith(".wav") else "audio/mpeg",
+                            voice=args.voice, resolution=args.resolution, prompt=args.prompt, turbo=args.turbo)
+        if args.provider == "mock":
+            provider = MockAvatarProvider(defect=args.mock_defect)
+        else:
+            if args.mock_defect:
+                raise ValueError("--mock-defect only works with --provider mock")
+            provider = FalAvatarProvider(get_secret("FAL_KEY") or "", model=args.model)
+    except (AuthenticationError, ValueError, OSError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    if args.estimate_only:
+        est = provider.estimate_cost(req) if req.text is not None else None
+        if est is None:
+            print("estimate: give --text, or run with the audio (the price is per second of audio)")
+        else:
+            print(f"estimate: ${est:.4f} worst case ({provider.model}, ~{len(req.text.split())} words)")
+        return 0
+    qa = None
+    if args.qa:
+        if not get_secret("ANTHROPIC_API_KEY"):
+            print("error: set ANTHROPIC_API_KEY (or drop --qa)", file=sys.stderr)
+            return 2
+        qa = ClaudeVideoQA(model=args.qa_model)
+    try:
+        m = make_avatar(req, provider, args.out, max_cost=args.max_cost, consent=args.consent, title=args.title,
+                        qa=qa, run_id=args.run_id, ai_label=args.ai_label, loudness=args.loudness)
+    except ConsentError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    m["_out"] = args.out
+    return _report(m, "video")
+
+
+def music_main(args) -> int:
+    req = MusicRequest(prompt=args.prompt, seconds=args.seconds, instrumental=args.instrumental, seed=args.seed)
+    try:
+        if args.provider == "mock":
+            provider = MockMusicProvider(defect=args.mock_defect)
+        else:
+            if args.mock_defect:
+                raise ValueError("--mock-defect only works with --provider mock")
+            provider = FalMusicProvider(get_secret("FAL_KEY") or "", model=args.model)
+        if args.estimate_only:
+            print(f"estimate: ${provider.estimate_cost(req):.4f} worst case ({provider.model}, {args.seconds:g}s)")
+            return 0
+    except (AuthenticationError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    m = make_music(req, provider, args.out, max_cost=args.max_cost, title=args.title, run_id=args.run_id,
+                   ai_label=args.ai_label, loudness=args.loudness)
+    m["_out"] = args.out
+    return _report(m, "audio")
 
 
 def make_video_provider(args, colours=None):
@@ -214,11 +349,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if getattr(args, "verbose", False) else logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
-    for noisy in ("httpx", "httpx2", "urllib3", "anthropic", "PIL"):
+    for noisy in ("httpx", "httpx2", "httpcore", "httpcore2", "urllib3", "anthropic", "PIL"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
     if args.command == "video":
         return video_main(args)
+    if args.command == "avatar":
+        return avatar_main(args)
+    if args.command == "music":
+        return music_main(args)
+    if args.command == "lipsync":
+        try:
+            box = tuple(int(v) for v in args.mouth.split(","))
+            if len(box) != 4:
+                raise ValueError
+        except ValueError:
+            print("error: --mouth takes X,Y,W,H", file=sys.stderr)
+            return 2
+        rep = lipsync_report(args.video, box)
+        if args.json:
+            Path(args.json).write_text(json.dumps(rep, indent=2), encoding="utf-8")
+        print(f"lip sync {'PASS' if rep['ok'] else 'CHECK BY EYE'}: correlation {rep['best_correlation']}, "
+              f"mouth leads the voice by {rep['mouth_leads_voice_ms']} ms ({rep['rule']})")
+        return 0 if rep["ok"] else 1
 
     if args.command == "contact-sheet":
         print(make_contact_sheet(args.run_dir, args.out, args.title))

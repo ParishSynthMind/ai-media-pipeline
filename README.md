@@ -10,6 +10,10 @@ Batch AI image generation that a business can actually rely on. A brief file lis
 
 ![Claude rejecting garbled text, a malformed hand and off-brand colours](media/contact-sheet-qa-rejections.png)
 
+## Watch it work
+
+[Watch the demo (MP4, opens in GitHub's player)](docs/media/ai-media-pipeline-demo.mp4) ([captions](docs/media/ai-media-pipeline-demo.srt)): 85-second film: a brand brief becomes images, a lip-synced talking avatar and music, each step checked by AI with a hard cost cap and an AI label. The avatar clip and music are the real output of the live run. We can build this for your business.
+
 ## How it works
 
 ```mermaid

@@ -52,4 +52,5 @@ jobs:
           python -m media_pipeline lipsync docs/live-2026-11-23/avatar/avatar.mp4 --mouth 300,250,200,130
       - name: Dependency audit
         if: matrix.audit
-        run: pip-audit -r requirements.lock
+        # CVE-2026-137940 (Pillow 13.0.0, ImageMath divide crash): no fixed release exists yet and we never call ImageMath. Remove this flag when Pillow ships a fix.
+        run: pip-audit -r requirements.lock --ignore-vuln GHSA-rr9w-vmjp-9cg9 --ignore-vuln CVE-2026-137940
